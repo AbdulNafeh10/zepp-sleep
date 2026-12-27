@@ -9,7 +9,7 @@
   },
   "scripts": {
     "build": "zeus build",
-    "preview": "zeus preview --local",
+    "preview": "zeus preview --local --target \"Amazfit Balance 2 XT\"",
     "test": "node --test"
   },
   "devDependencies": {

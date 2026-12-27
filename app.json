@@ -9,14 +9,15 @@
     "vender": "zepp-sleep",
     "description": "Check sleep data on the Balance 2 XT."
   },
-  "permissions": ["data:user.hd.sleep", "data:user.hd.heart_rate"],
+  "permissions": ["data:user.hd.sleep", "data:user.hd.heart_rate", "device:os.bg_service"],
   "runtime": {
-    "apiVersion": { "compatible": "3.0", "target": "3.0", "minVersion": "3.0" }
+    "apiVersion": { "compatible": "4.0", "target": "4.0", "minVersion": "4.0" }
   },
   "targets": {
     "xt": {
       "module": {
-        "page": { "pages": ["page/index"] }
+        "page": { "pages": ["page/index"] },
+        "app-service": { "services": ["app-service/probe"] }
       },
       "platforms": [
         { "deviceSource": 10486016 },

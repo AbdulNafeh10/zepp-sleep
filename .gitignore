@@ -6,6 +6,11 @@ build/
 *.zpk*
 *.zip
 *.log
+*.json
+!app.json
+!package.json
+!package-lock.json
+!test/fixtures/*.json
 .env*
 *.pem
 *.key

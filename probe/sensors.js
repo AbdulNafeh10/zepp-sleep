@@ -18,11 +18,14 @@ export function snapshot(sleep, at) {
   return {
     at,
     status: errors.status ? null : status,
-    stages: errors.stages ? null : stages.map(s => ({
-      model: s.model == null ? null : s.model,
-      start: s.start == null ? null : s.start,
-      stop: s.stop == null ? null : s.stop
-    })),
+    stages: errors.stages ? null : stages.map(item => {
+      const s = item || {}
+      return {
+        model: s.model == null ? null : s.model,
+        start: s.start == null ? null : s.start,
+        stop: s.stop == null ? null : s.stop
+      }
+    }),
     errors
   }
 }

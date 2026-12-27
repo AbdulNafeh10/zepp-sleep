@@ -1,0 +1,27 @@
+import { Time, Sleep, Battery, Screen, HeartRate } from '@zos/sensor'
+import { createSysTimer } from '@zos/timer'
+import { exit } from '@zos/app-service'
+import * as fs from '@zos/fs'
+import { read } from '../probe/sensors.js'
+import { header, load } from '../probe/files.js'
+import { record } from '../probe/record.js'
+
+AppService({
+  onInit() {
+    try {
+      const run = load(fs, header)
+      if (!run) return exit()
+      const time = new Time()
+      record(run, {
+        now: () => time.getTime(),
+        time,
+        screen: read(() => new Screen()),
+        sleep: read(() => new Sleep()),
+        hr: read(() => new HeartRate()),
+        battery: read(() => new Battery())
+      }, fs, createSysTimer, exit)
+    } catch {
+      exit()
+    }
+  }
+})

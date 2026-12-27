@@ -1,9 +1,29 @@
 # Zepp Sleep
 
-Sleep Probe checks which sleep stages the Amazfit Balance 2 XT can report while a session is still in progress. The question is whether those readings agree with the history available after waking up.
+Sleep Probe checks which sleep stages an Amazfit Balance 2 XT reports during sleep and how those readings change by morning.
 
-The first build reads sleep status, stage count, last heart rate and battery on demand. It has compiled for the XT. There are no watch results yet.
+The current build is a five-minute background test. It saves one session on the watch. The XT build and synthetic tests pass. The watch test is pending.
 
-Use Node 22 or later with npm 9 or later. In PowerShell, run `npm.cmd ci`, `npm.cmd test` and `npm.cmd run build`. The local Zeus CLI produces a package in `dist/`. The app ID is a development value.
+## Run it
 
-See [the journal](docs/notes.md) for device sources and API limits.
+Use Node 22 or later and npm 9 or later. On Windows, open PowerShell in this directory.
+
+```powershell
+npm.cmd ci
+npm.cmd test
+npm.cmd run build
+npm.cmd run preview
+```
+
+The last command runs Zeus locally. Sign in if prompted. Keep the terminal open and the phone on the same trusted Wi-Fi as the computer. In the Zepp phone app, tap the Zepp logo seven times under Profile > Settings > About. Open Developer Mode and use Scan for the paired watch. Check that the installer says Sleep Probe before installing. Close the server with Ctrl+C after installation. The manifest uses an unregistered development ID.
+
+## First test
+
+1. While awake, open Sleep Probe. Allow sleep, heart rate and background access. Choose **Start with refresh**. Cancel if Zepp asks to replace a service you need.
+2. Once recording starts, return to the watch face. Let the screen turn off. Wait six minutes without opening the app.
+3. Reopen the app and check the saved and screen-off counts. Sleep status and HR count valid responses. History counts nonempty arrays. Open **Details** for timing and refresh results. A returned call does not establish that new data arrived.
+4. Keep the readings until you finish reviewing them. **Delete test** requires confirmation. A new session needs an empty slot. **Start passive** runs the same schedule without asking for a refresh.
+
+The service cannot write while the screen is on. Unflushed readings can be lost. Stage history may be empty while awake. Sleep Probe uses no alarms, vibration, display wake or network calls. The app stores health records locally. Keep personal results out of issues and commits.
+
+[Development notes](docs/notes.md) · [MIT license](LICENSE)
