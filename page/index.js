@@ -7,8 +7,13 @@ import { authorize } from '../probe/access.js'
 import { service, session, summarize } from '../probe/session.js'
 import { clear, header, load, occupied, recover, save } from '../probe/files.js'
 
-Page({
+import { BasePage } from '@zeppos/zml/base-page'
+import { sendTest } from '../probe/send.js'
+
+Page(BasePage({
   build() {
+    const request = (message, options) => this.request(message, options)
+    let sending = false
     const time = new Time()
     const now = () => time.getTime()
     const lines = [53, 111, 154, 197].map((y, i) => createWidget(widget.TEXT, {
@@ -23,7 +28,7 @@ Page({
       normal_color: i ? 0x18282e : 0x79dec7, press_color: i ? 0x29454b : 0x53b6a2,
       color: i ? 0xe4eff5 : 0x041918, text_size: 25, text: '',
       click_func: () => {
-        if (!actions[i]) return
+        if (!actions[i] || sending) return
         try {
           actions[i][1]()
         } catch {
@@ -151,7 +156,19 @@ Page({
         run.manual ? s.returned + ' refresh calls returned' : 'No manual requests',
         run.manual ? later.filter(Boolean).length + ' later   /   ' + s.changed + ' of ' + s.paired + ' changed' : 'Passive control'
       ], [['Minute slots', slots], ['Back', home], ['Delete test', erase]])
-      show(summary, [['Details', details], ['Saved tests', sessions]])
+      const transfer = () => {
+        sending = true
+        show(['Sending to PC', 'Keep this page open', 'Checking phone link'], [])
+        const progress = line => lines[2].setProperty(prop.TEXT, line)
+        sendTest(request, fs, run, progress).then(status => {
+          sending = false
+          const ok = status === 'Saved on PC'
+          show([ok ? 'Sent' : 'Transfer stopped', status, 'Watch copy kept'], [
+            ['Back', home], [ok ? 'Details' : 'Try again', ok ? details : transfer]
+          ])
+        })
+      }
+      show(summary, [['Send to PC', transfer], ['Details', details], ['Saved tests', sessions]])
     }
 
     try {
@@ -163,4 +180,4 @@ Page({
       problem('Cannot read session')
     }
   }
-})
+}))

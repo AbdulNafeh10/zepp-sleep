@@ -1,12 +1,12 @@
 # Zepp Sleep
 
-Sleep Probe checks which sleep stages an Amazfit Balance 2 XT reports during sleep and how those readings change by morning.
+Sleep Probe checks which sleep stages the Amazfit Balance 2 XT can report during sleep and how those readings change by morning.
 
-The XT saved four of five scheduled samples in the first screen-off test. The next build keeps two tests and shows which callbacks and writes completed.
+The XT saved four of five scheduled samples in the first screen-off test. The partial test reached Windows through the Zepp phone app. The current build keeps two five-minute tests and shows which minute slots were saved.
 
-## Run it
+## Install
 
-Use Node 22 or later and npm 9 or later. On Windows, open PowerShell in this directory.
+Use Node 22+ and npm 9+ on Windows. Run these commands in PowerShell from this folder.
 
 ```powershell
 npm.cmd ci
@@ -15,16 +15,23 @@ npm.cmd run build
 npm.cmd run preview
 ```
 
-The last command runs Zeus locally. Sign in if prompted. Keep the terminal open and the phone on the same trusted Wi-Fi as the computer. In the Zepp phone app, tap the Zepp logo seven times under Profile > Settings > About. Open Developer Mode and use Scan for the paired watch. Check that the installer says Sleep Probe before installing. Close the server with Ctrl+C after installation. The manifest uses an unregistered development ID.
+Preview pairs the app with this PC and starts Zeus locally. Sign in if prompted. Use the same trusted Wi-Fi on your phone and computer. If needed, set `PROBE_HOST` to your PC's Wi-Fi IPv4 address before preview.
 
-## First test
+In Zepp tap the logo seven times under Profile > Settings > About. Open Device > Balance 2 XT > General > Developer Mode. Under Mini Program tap + and Scan. Check for Sleep Probe. Close Zeus with Ctrl+C after installation.
 
-1. While awake, open Sleep Probe. Allow sleep, heart rate and background access. Choose **Start with refresh**. Cancel if Zepp asks to replace a service you need.
-2. Once recording starts, return to the watch face. Let the screen turn off. Wait six minutes without opening the app.
-3. Reopen the app and check the saved and screen-off counts. Sleep status and HR count valid responses. History counts nonempty arrays. Open **Details** for timing and refresh results. A returned call does not establish that new data arrived.
-4. In **Details > Minute slots**, a dash means a record is missing. Calls lists the slots that reached the sampler. I/O counts unsuccessful write attempts, including retries. Earlier builds have no end report.
-5. **Saved tests** lets you choose either of two slots. Use a free one for the next test. **Start passive** reads on the same schedule without a manual update. Delete an individual session from **Details** after review.
+Keep the preview package and QR private. The phone component contains a local pairing key. Each preview replaces the prior pairing. A regular build disables the PC link. The manifest uses a development ID.
 
-The service cannot write while the screen is on. Unflushed readings can be lost. Stage history may be empty while awake. Sleep Probe uses no alarms, vibration, display wake or network calls. The app stores health records locally. Keep personal results out of issues and commits.
+## Five-minute test
 
-[Development notes](docs/notes.md) · [MIT license](LICENSE)
+1. While awake, allow sleep, heart rate and background access. Choose **Start with refresh**. Cancel if Zepp asks to replace a service you need.
+2. When Recording appears, return to the watch face. Let the screen sleep. Wait six minutes without reopening the app.
+3. Open **Details > Minute slots**. A dash marks a missing file. Calls lists callbacks that reached the sampler. I/O counts failed write attempts including retries. Screen-on writes wait in memory. A missing end report leaves the cause of a gap uncertain.
+4. For a second test, use **Saved tests** and choose a free slot. **Start passive** reads without manual refresh requests. **Details > Delete test** removes a local session after confirmation.
+
+## Send a test to Windows
+
+Double-click **Receive.cmd** or run `npm.cmd run receive`. Keep Zepp open on the paired phone and both devices on the same Wi-Fi. Open the saved test, tap **Send to PC** and wait for **Saved on PC**. The receiver closes after one test or 15 minutes. It saves identical uploads once.
+
+The phone encrypts the selected session before sending it over the LAN. Windows stores the JSON under `%LOCALAPPDATA%\zepp-sleep\inbox` outside the checkout. Run `npm.cmd run summary` to see counts from the latest file. Delete unwanted JSON in that folder. Watch deletion is separate. Keep health data, keys and preview packages private.
+
+[Development notes](docs/notes.md) | [MIT license](LICENSE)

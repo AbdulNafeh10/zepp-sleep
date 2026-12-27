@@ -27,3 +27,13 @@ Amazfit Balance 2 XT, firmware 6.5.13.5, Sleep Probe 0.1.0. The tester started w
 The displayed maximum delay of 0.0 s covers saved samples only. Test ended checks elapsed time and service absence. It cannot confirm that the last timer ran. The old screen does not show which slot is missing or compare delayed stage values. No conclusion about live stage latency yet.
 
 Version 0.2.0 schedules at 30, 90, 150, 210 and 270 seconds. The previous schedule could leave less than five seconds at the end. Test that possibility with the same refresh mode. Compare minute slots with the callback list and failed writes. A missing end report leaves shutdown uncertain. Check installation retention before relying on updates to preserve sessions.
+
+## 2026-12-26 - Watch to PC
+
+Sleep Probe 0.3.0 updated the XT in place on firmware 6.5.13.5. The first run survived. Zepp on Android relayed the saved session to the paired Windows receiver. Slot 5 was missing from both the primary and delayed files. No end report exists in that version. The first run had enough time for the fifth delayed read on paper. Check shutdown with the newer report.
+
+All four saved refresh cycles had identical stage arrays before the request, immediately after it and about five seconds later. The next available pre-request snapshots also matched. An unchanged array while awake cannot establish sleep-stage latency. The raw stage boundaries exceed the documented minutes-from-midnight range. Their units and day remain unconfirmed. Keep the original numbers.
+
+Zeus rejected ZML 0.0.50 in the preview watch compiler at app.js:1. The [official fetch example](https://github.com/zepp-health/zeppos-samples/tree/main/application/4.0/fetch-api) uses the 0.0.38 line. Pinning 0.0.38 compiled in preview mode and worked for the transfer. [Messaging](https://docs.zepp.com/docs/reference/side-service-api/messaging/) moves blocks to the phone. [Side Service fetch](https://docs.zepp.com/docs/reference/side-service-api/fetch/) posts the encrypted package to the PC.
+
+A registered app ID was unnecessary for this local install. File retention on other firmware and larger transfers still need checks.

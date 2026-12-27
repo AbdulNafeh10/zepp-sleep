@@ -6,6 +6,7 @@ build/
 *.zpk*
 *.zip
 *.log
+app-side/local.js
 *.json
 !app.json
 !package.json
