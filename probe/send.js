@@ -1,4 +1,5 @@
-import { paths } from './files.js'
+import { fileNames } from './files.js'
+import { slots } from './session.js'
 
 export const blockSize = 2048
 export const maxBytes = 512 * 1024
@@ -7,7 +8,7 @@ export async function sendTest(request, fs, run, progress) {
   try {
     let index = 0
     const prefix = run.prefix || ''
-    for (const name of paths) {
+    for (const name of fileNames(slots(run))) {
       const path = prefix + name
       if (!fs.statSync({ path })) continue
       const data = fs.readFileSync({ path, options: { encoding: 'utf8' } })

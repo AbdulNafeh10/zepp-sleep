@@ -2,7 +2,7 @@
 
 Sleep Probe checks which sleep stages the Amazfit Balance 2 XT can report during sleep and how those readings change by morning.
 
-The XT saved four of five scheduled samples in the first screen-off test. The partial test reached Windows through the Zepp phone app. The current build keeps two five-minute tests and shows which minute slots were saved.
+The XT saved four of five scheduled samples in the first screen-off test. The partial test reached Windows through the Zepp phone app. The watch keeps two short tests, a Sleep Mode check and one overnight window in separate slots.
 
 ## Install
 
@@ -25,8 +25,17 @@ Keep the preview package and QR private. The phone component contains a local pa
 
 1. While awake, allow sleep, heart rate and background access. Choose **Start with refresh**. Cancel if Zepp asks to replace a service you need.
 2. When Recording appears, return to the watch face. Let the screen sleep. Wait six minutes without reopening the app.
-3. Open **Details > Minute slots**. A dash marks a missing file. Calls lists callbacks that reached the sampler. I/O counts failed write attempts including retries. Screen-on writes wait in memory. A missing end report leaves the cause of a gap uncertain.
+3. Open **Details > Minute slots**. A dash marks a missing file. Calls lists callbacks that reached the sampler. I/O counts failed write attempts including retries. End diagnostics shows the last saved service marker. Screen-on writes wait in memory. A missing end report leaves the cause of a gap uncertain.
 4. For a second test, use **Saved tests** and choose a free slot. **Start passive** reads without manual refresh requests. **Details > Delete test** removes a local session after confirmation.
+
+## Sleep Mode and overnight recording
+
+1. In **Saved tests > Night tests**, choose **5 min check**. Enable the watch's Sleep Mode manually and choose **Start with refresh**. If the mode blocks launch, switch it on immediately after starting. Leave the screen off for six minutes. Check for five saved slots and **End report saved**. Send the result even if incomplete.
+2. At bedtime, open **Night tests > Set overnight**. Set the end in 24-hour local watch time with the hour and five-minute buttons. Tap **Next**. Select 30, 60, 90 (default) or 120 minutes. Check the displayed window. Allow the whole window before the chosen end, up to 16 hours ahead.
+3. Choose **Choose mode > Arm with refresh** for the first experiment. **Arm passive** omits requests and follow-ups. Verify **Armed**, return to the watch face, and let the display sleep. Keep the normal watch alarm enabled. The app sends no wake-up request. The PC and phone are only needed for transfer.
+4. In the morning, wait a minute past the deadline and reopen the test. A saved deadline report and complete sample coverage are separate checks. **Details > Minute slots > End diagnostics** shows the last evidence on disk. Keep partial tests until a PC receipt arrives.
+
+The service waits until the chosen window. It reads 30 seconds into each minute and targets the preceding complete minute. In refresh mode it reads again immediately and about five seconds later. The app keeps raw histories and references identical ones. The PC resolves those references on receipt. Firmware battery restrictions, service termination or a reboot may leave gaps. Check the end time again if you change time zones.
 
 ## Send a test to Windows
 

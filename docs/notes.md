@@ -37,3 +37,11 @@ All four saved refresh cycles had identical stage arrays before the request, imm
 Zeus rejected ZML 0.0.50 in the preview watch compiler at app.js:1. The [official fetch example](https://github.com/zepp-health/zeppos-samples/tree/main/application/4.0/fetch-api) uses the 0.0.38 line. Pinning 0.0.38 compiled in preview mode and worked for the transfer. [Messaging](https://docs.zepp.com/docs/reference/side-service-api/messaging/) moves blocks to the phone. [Side Service fetch](https://docs.zepp.com/docs/reference/side-service-api/fetch/) posts the encrypted package to the PC.
 
 A registered app ID was unnecessary for this local install. File retention on other firmware and larger transfers still need checks.
+
+## 2026-12-27 - Service exit and overnight window
+
+The second awake refresh test on the XT completed all five primary and delayed slots. Sleep Mode was off for both awake checks. The session had no finish file in the received package. The old service sampled screen state during each observation and made one conditional report write at shutdown. Its summary inferred completion from elapsed time. That left no evidence of a rejected write, screen-on deadline or unexpected teardown.
+
+Reproduced the missing report with a simulated screen-on deadline. The [service write restriction](https://docs.zepp.com/docs/guides/framework/device/app-service/) applies independently of [system timer delivery](https://docs.zepp.com/docs/reference/device-app-api/newAPI/timer/createSysTimer/). Version 0.4.0 adds a separate checkpoint, six retries at five-second intervals and a teardown marker when possible. A checkpoint alone leaves completion unverified. The original failure remains unassigned.
+
+Synthetic runs crossed midnight with the service waiting to collect 30 to 120 minutes before a selected end time. An encrypted local round trip covered a 90-minute fixture with repeated history and a torn end file. The watch has separate storage for a manual Sleep Mode check and tonight's window. Sleep Mode is user reported. Screen state and sleeping status cannot identify the system mode. Test on the XT before drawing a conclusion about firmware.

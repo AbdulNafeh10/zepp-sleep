@@ -6,14 +6,19 @@ import { read } from '../probe/sensors.js'
 import { header, load } from '../probe/files.js'
 import { record } from '../probe/record.js'
 
+let shutdown
+
 AppService({
+  onDestroy() {
+    if (shutdown) shutdown()
+  },
   onInit(param) {
     try {
-      const prefix = param === 'second' ? 'b-' : ''
+      const prefix = param === 'night' ? 'n-' : param === 'check' ? 'c-' : param === 'second' ? 'b-' : ''
       const run = load(fs, prefix + header)
       if (!run || (run.prefix || '') !== prefix) return exit()
       const time = new Time()
-      record(run, {
+      shutdown = record(run, {
         now: () => time.getTime(),
         time,
         screen: read(() => new Screen()),

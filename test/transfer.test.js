@@ -9,7 +9,7 @@ import { sendTest, blockSize } from '../probe/send.js'
 import { receiveBlocks } from '../app-side/relay.js'
 import { receiver } from '../tools/receiver.mjs'
 import { header } from '../probe/files.js'
-import { session, minute } from '../probe/session.js'
+import { session, minute, night } from '../probe/session.js'
 
 const run = session(Date.UTC(2025, 0, 1), true)
 function watch() {
@@ -116,4 +116,30 @@ test('invalid JSON and mismatched slots cannot replace the original PC record', 
     assert.equal(await sendTest(relay, w, run, () => {}), 'PC did not confirm')
     assert.deepEqual(await readdir(dir), [])
   }
+})
+
+test('encrypted overnight export restores unchanged histories and distinguishes a checkpoint from a final report', async t => {
+  const pc = await local(t)
+  const w = watch()
+  w.files.clear()
+  const plan = night(run.start, 1390, 420, 90, true)
+  w.files.set('n-finish', '{')
+  plan.prefix = 'n-'
+  const push = (path, data) => w.files.set('n-' + path, JSON.stringify(data))
+  push(header, plan)
+  push('checkpoint', { start: plan.start, reason: 'last-read', called: [1], waiting: [] })
+  const history = Array.from({ length: 70 }, (_, i) => ({ model: 1, start: 20000 + 60 * i, stop: 20059 + 60 * i }))
+  for (let i = 0; i < plan.minutes; i++) {
+    const scheduled = plan.first + i * minute
+    const before = i === 0 ? { stages: history } : { stages: null, stageRef: 0 }
+    push('tick' + i, { scheduled, before, after: before })
+    push('later' + i, { scheduled, reading: { ...before, at: scheduled + 5000 } })
+  }
+  assert.equal(await sendTest(receiveBlocks(pc.config, pc.post), w, plan, () => {}), 'Saved on PC')
+  const [file] = await readdir(pc.dir)
+  const result = JSON.parse(await readFile(join(pc.dir, file), 'utf8'))
+  assert.deepEqual(result.ticks[89].before.stages, history)
+  assert.deepEqual(result.later[89].reading.stages, history)
+  assert.equal(result.report.reason, 'last-read')
+  assert.equal(result.report.ended, undefined)
 })

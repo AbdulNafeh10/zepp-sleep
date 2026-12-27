@@ -1,10 +1,11 @@
 import { createWidget, widget, align, prop } from '@zos/ui'
+import { getDiskInfo } from '@zos/device'
 import { Time } from '@zos/sensor'
 import { queryPermission, requestPermission } from '@zos/app'
 import { start, stop, getAllAppServices } from '@zos/app-service'
 import * as fs from '@zos/fs'
 import { authorize } from '../probe/access.js'
-import { service, session, summarize } from '../probe/session.js'
+import { service, session, summarize, night, nightCounts, count } from '../probe/session.js'
 import { clear, header, load, occupied, recover, save } from '../probe/files.js'
 
 import { BasePage } from '@zeppos/zml/base-page'
@@ -68,23 +69,67 @@ Page(BasePage({
       show(['Saved tests', first && second ? 'Both slots in use' : 'One slot available'], [
         [first ? 'View test 1' : 'Start test 1', () => select('')],
         [second ? 'View test 2' : 'Start test 2', () => select('b-')],
-        ['Back', home]
+        ['Night tests', evening]
+      ])
+    }
+
+    let hour = 7
+    let part = 0
+    let lengthIndex = 2
+    function clock(m) {
+      return ('0' + Math.floor(m / 60)).slice(-2) + ':' + ('0' + m % 60).slice(-2)
+    }
+
+    function evening() {
+      if (running()) return home()
+      show(['Night tests', 'Enable Sleep Mode yourself', 'Silent recording only'], [
+        [occupied(fs, 'n-') ? 'View overnight' : 'Set overnight', () => select('n-')],
+        [occupied(fs, 'c-') ? 'View 5 min check' : '5 min check', () => select('c-')],
+        ['Back', sessions]
+      ])
+    }
+
+    function setup() {
+      const end = hour * 60 + part
+      show(['End time', clock(end), '24-hour watch time', 'Use your usual alarm'], [
+        ['Hour  +1', () => { hour = (hour + 1) % 24; setup() }],
+        ['Minute  +5', () => { part = (part + 5) % 60; setup() }],
+        ['Next', windowSize]
+      ])
+    }
+
+    function windowSize() {
+      const end = hour * 60 + part
+      const length = nightCounts[lengthIndex]
+      const range = clock((end - length + 1440) % 1440) + ' - ' + clock(end)
+      show(['Overnight', range, 'One reading per minute', 'No alarm or vibration'], [
+        ['Window: ' + length + ' min', () => { lengthIndex = (lengthIndex + 1) % nightCounts.length; windowSize() }],
+        ['Choose mode', () => show(['Start tonight?', range, 'Usual alarm stays set', 'Let display sleep'], [
+          ['Arm with refresh', () => begin(true)],
+          ['Arm passive', () => begin(false)],
+          ['Back', setup]
+        ])],
+        ['Back', setup]
       ])
     }
 
     function begin(manual) {
       const launch = () => {
         if (occupied(fs, slot) || running()) return home()
-        const run = { ...session(now(), manual), prefix: slot }
+        const isNight = slot === 'n-'
+        const config = isNight ? night(now(), time.getHours() * 60 + time.getMinutes(), hour * 60 + part, nightCounts[lengthIndex], manual) : session(now(), manual)
+        if (!config) return show(['Check end time', 'Need the full window', 'End within 16 hours'], [['Set time', setup], ['Saved tests', sessions]])
+        if (isNight && getDiskInfo().free < 4 * 1024 * 1024) return problem('Low disk space')
+        const run = { ...config, prefix: slot, sleepMode: slot === 'c-' ? 'requested' : 'unknown' }
         if (!save(fs, slot + header, run)) return problem('Storage check failed')
         show(['Starting', 'Waiting for service'], [['Check status', home]])
         const code = start({
           file: service,
-          param: slot ? 'second' : 'first',
+          param: slot === 'n-' ? 'night' : slot === 'c-' ? 'check' : slot ? 'second' : 'first',
           reload: false,
           complete_func: info => {
             if (!info.result) return problem('Start failed')
-            show(['Recording', 'Return to the watch face', 'Let the screen turn off', 'Reopen after 5 min'], [
+            show([isNight ? 'Armed' : 'Recording', 'Return to the watch face', 'Let the screen turn off', isNight ? 'Ends at ' + clock(hour * 60 + part) : 'Reopen after 6 min'], [
               ['Check status', home], ['Stop test', cancel]
             ])
           }
@@ -110,7 +155,7 @@ Page(BasePage({
 
     function erase() {
       if (running()) return home()
-      show(['Delete this test?', 'Remove all local readings'], [
+      show(['Delete this test?', 'Remove selected slot'], [
         ['Keep test', home],
         ['Delete', () => {
           if (running() || !clear(fs, slot)) return problem('Delete failed')
@@ -122,34 +167,47 @@ Page(BasePage({
     function home() {
       const run = load(fs, slot + header)
       const active = running()
+      if (run && active && now() < run.first && run.minutes) {
+        return show(['Armed', 'Silent sleep check', run.minutes + ' min to ' + clock(run.deadline), 'Let display sleep'],
+          [['Check status', home], ['Stop test', cancel]])
+      }
       if (!run) {
         if (active) return show(['Service active', 'Session unavailable'], [['Stop test', cancel]])
         if (occupied(fs, slot)) return show(['Interrupted write', 'Unreadable session'], [['Saved tests', sessions], ['Delete test', erase]])
-        return show(['Sleep Probe', '5 min  /  5 readings', 'Start while awake', 'Exit and let screen sleep'], [
+        if (slot === 'n-') return setup()
+        return show([slot === 'c-' ? 'Sleep Mode check' : 'Sleep Probe', '5 min  /  5 readings', 'Start while awake', 'Exit and let screen sleep'], [
           ['Start with refresh', () => begin(true)],
           ['Start passive', () => begin(false)],
-          ['Saved tests', sessions]
+          ['Night tests', evening]
         ])
       }
-      const { ticks, later, report } = recover(fs, run)
+      const { ticks, later, report } = recover(fs, run, true)
       const s = summarize(ticks)
       const mode = run.manual ? 'Refresh' : 'Passive'
-      const state = active ? 'Recording' : now() < run.end ? 'Stopped early' : 'Test ended'
+      const ended = report && (report.reason === 'deadline' || (!report.reason && report.ended >= run.end))
+      const state = active ? now() < run.first ? 'Armed' : 'Recording' :
+        ended ? report.waiting.length || report.skippedWrites ? 'Some writes missing' : 'End report saved' : now() < run.end ? 'Stopped early' : 'End unverified'
       const summary = [
         state,
-        s.saved + '/5 saved    ' + s.off + ' off',
+        s.saved + '/' + (run.minutes || count) + ' saved    ' + s.off + ' off',
         'Sleep status ' + s.status + '    HR ' + s.hr,
-        mode + '   /   History ' + s.history
+        run.minutes ? mode + ' to ' + clock(run.deadline) : mode + '   /   History ' + s.history
       ]
       if (active) return show(summary, [['Check status', home], ['Stop test', cancel]])
       const delay = s.maxDelay === null ? '--' : (s.maxDelay / 1000).toFixed(1) + 's'
       const order = list => list.map((item, i) => item ? i + 1 : '-').join(' ')
+      const shutdown = () => show([
+        'End diagnostics',
+        report ? report.reason || 'Older report' : 'No end evidence',
+        report ? 'Screen blocks ' + (report.blocked || 0) : 'Keep the saved files',
+        report ? 'End write errors ' + (report.endFailures || 0) : ''
+      ], [['Back', slots], ['Saved tests', sessions]])
       const slots = () => show([
         'Minute slots',
-        'Saved   ' + order(ticks),
-        run.manual ? 'Later   ' + order(later) : 'Passive control',
-        report ? 'Calls   ' + report.called.join(' ') + '    I/O ' + report.failures : 'End report unavailable'
-      ], [['Back', details], ['Saved tests', sessions]])
+        run.minutes ? s.saved + ' of ' + run.minutes + ' saved' : 'Saved   ' + order(ticks),
+        run.minutes ? (report ? report.reason : 'No checkpoint') : run.manual ? 'Later   ' + order(later) : 'Passive control',
+        report ? 'Calls   ' + (run.minutes ? report.called.length : report.called.join(' ')) + '    I/O ' + report.failures : 'No service report'
+      ], [['End diagnostics', shutdown], ['Back', details], ['Saved tests', sessions]])
       const details = () => show([
         'Service readings',
         'Max delay ' + delay,
@@ -172,9 +230,14 @@ Page(BasePage({
     }
 
     try {
-      const second = load(fs, 'b-' + header)
-      const first = load(fs, header)
-      if (second && (!first || second.start > first.start)) slot = 'b-'
+      let latest = 0
+      for (const prefix of ['', 'b-', 'c-', 'n-']) {
+        const run = load(fs, prefix + header)
+        if (run && run.start > latest) {
+          slot = prefix
+          latest = run.start
+        }
+      }
       home()
     } catch {
       problem('Cannot read session')

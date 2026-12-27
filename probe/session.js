@@ -2,6 +2,17 @@ import { read, snapshot } from './sensors.js'
 
 export const minute = 60000
 export const count = 5
+export const nightCounts = [30, 60, 90, 120]
+export const slots = run => run.minutes || count
+
+// Select the next local deadline. The watch alarm stays independent.
+export function night(now, localMinute, deadline, minutes, manual) {
+  const ahead = (deadline - localMinute + 1440) % 1440
+  const end = Math.floor(now / minute) * minute + ahead * minute
+  if (!nightCounts.includes(minutes) || end - now < minutes * minute || end - now > 16 * 60 * minute) return null
+  return { start: now, end, first: end - minutes * minute + minute / 2, minutes, manual, deadline }
+}
+
 export const service = 'app-service/probe'
 
 export function session(start, manual) {

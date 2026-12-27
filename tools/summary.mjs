@@ -34,7 +34,12 @@ if (!files.length) {
   console.log('Saved slots:', slots(ticks), 'Later:', slots(later))
   console.log('Screen off:', counts.off, 'Status:', counts.status, 'HR:', counts.hr, 'History:', counts.history)
   console.log('Max delay (ms):', counts.maxDelay)
-  if (report) console.log('Callbacks:', report.called, 'Write failures:', report.failures, 'Pending:', report.waiting.length)
+  console.log('End evidence:', report ? report.reason || 'legacy report' : 'unverified')
+  if (report) {
+    console.log('Callbacks:', report.called.length, 'Write failures:', report.failures, 'Pending:', report.waiting.length)
+    console.log('End retries:', report.retries ?? 'unknown', 'Screen blocks:', report.blocked ?? 'unknown',
+      'End write failures:', report.endFailures ?? 'unknown', 'Skipped writes:', report.skippedWrites ?? 'unknown')
+  }
   if (run.manual) {
     console.log('Refresh returned:', counts.returned)
     console.log('Changed histories, immediate:', counts.changed, '/', counts.paired, 'later:', delayedChanges, '/', delayedPairs)

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { session, minute, latest, epoch, summarize, observe } from '../probe/session.js'
+import { session, night, minute, latest, epoch, summarize, observe } from '../probe/session.js'
 import { header, save, load, recover, occupied, clear } from '../probe/files.js'
 import { record } from '../probe/record.js'
 
@@ -32,7 +32,7 @@ function watch(manual = true) {
     battery: { getCurrent: () => 66 }
   }
   function boot() {
-    record(run, sensors, fs, (repeat, ms, action) => {
+    return record(run, sensors, fs, (repeat, ms, action) => {
       assert.equal(repeat, false)
       events.push({ at: now + ms, action })
     }, () => { finished++ })
@@ -220,4 +220,82 @@ test('normalizes recent epochs only, rejecting missing, future and wrong units',
   sample.stages.push({ ...sample.stages[0], model: 1 })
   assert.equal(latest(sample), null)
   assert.equal(latest({ at: midnight, stages: [{ model: 1, start: 1439, stop: 1 }] }), null)
+})
+
+test('reproduces the screen-on gap and retries the end report after screen off', () => {
+  const w = watch()
+  w.boot()
+  w.until(w.run.end - 10000)
+  w.sensors.screen.getStatus = () => 1
+  w.until(w.run.end)
+  assert.equal(w.finished(), 0)
+  assert.equal(w.result().report.reason, 'last-read')
+  assert.equal(w.result().report.ended, undefined)
+  w.sensors.screen.getStatus = () => 2
+  w.until(w.run.end + 5000)
+  assert.equal(w.finished(), 1)
+  assert.equal(w.result().report.blocked, 1)
+  assert.equal(w.result().report.reason, 'deadline')
+})
+
+test('end report verification retries a torn write; persistent failure leaves a checkpoint', () => {
+  for (const permanent of [true, false]) {
+    const w = watch()
+    const write = w.fs.writeFileSync
+    let failures = 0
+    w.fs.writeFileSync = item => {
+      if (item.path === 'finish' && (permanent || failures === 0)) {
+        failures++
+        w.files.set(item.path, '{')
+      } else write(item)
+    }
+    w.boot()
+    w.until(w.run.end + 31000)
+    assert.equal(w.finished(), 1)
+    assert.equal(w.result().report.reason, permanent ? 'last-read' : 'deadline')
+    if (!permanent) assert.equal(w.result().report.endFailures, 1)
+    assert.equal(summarize(w.result().ticks).saved, 5)
+  }
+})
+
+test('an interrupted service records a teardown marker without claiming success', () => {
+  const w = watch()
+  const destroy = w.boot()
+  w.until(w.run.first + 5000)
+  destroy()
+  w.until(w.run.end)
+  assert.equal(w.result().report.reason, 'destroyed')
+  assert.equal(w.refreshes(), 1)
+})
+
+test('overnight spans midnight, waits to sample and writes the last delayed read', () => {
+  for (const duration of [30, 60, 90, 120]) {
+    const w = watch()
+    const plan = night(start, 1438, 420, duration, true)
+    assert.equal(plan.end, midnight + 420 * minute)
+    Object.assign(w.run, plan, { prefix: 'n-' })
+    save(w.fs, 'n-' + header, w.run)
+    w.sensors.sleep.getStage = () => [{ model: 3, start: 12345, stop: 12348 }]
+    w.boot()
+    w.until(plan.first - 1)
+    assert.equal(w.refreshes(), 0)
+    w.until(plan.end)
+    const result = w.result()
+    assert.equal(result.report.reason, 'deadline')
+    assert.equal(w.finished(), 1)
+    assert.equal(w.refreshes(), duration)
+    assert.equal(result.ticks.filter(Boolean).length, duration)
+    assert.equal(result.later.filter(Boolean).length, duration)
+    assert.equal(result.ticks[duration - 1].before.stageRef, 0)
+    assert.equal(result.ticks[duration - 1].scheduled, plan.end - 30000)
+    assert.equal(summarize(recover(w.fs, w.run, true).ticks).history, duration)
+    assert.equal(clear(w.fs, 'n-'), true)
+    assert.ok(w.files.has(header))
+  }
+})
+
+test('rejects partial windows and unsupported durations', () => {
+  assert.equal(night(start, 359, 420, 90, true), null)
+  assert.equal(night(start, 440, 420, 90, false), null)
+  assert.equal(night(start, 1438, 420, 1440, true), null)
 })

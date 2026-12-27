@@ -6,7 +6,7 @@ import { gcmsiv } from '@noble/ciphers/aes'
 import { hexToBytes, bytesToHex } from '@noble/ciphers/utils'
 import { paths, header } from '../probe/files.js'
 import { maxBytes } from '../probe/send.js'
-import { count, minute } from '../probe/session.js'
+import { count, minute, slots, nightCounts } from '../probe/session.js'
 
 function decode(raw) {
   const files = JSON.parse(raw)
@@ -15,23 +15,50 @@ function decode(raw) {
   }
   const read = name => files[name] == null ? null : JSON.parse(files[name])
   const run = read(header)
+  const overnight = run && run.minutes != null
   if (!run || !Number.isSafeInteger(run.start) || !Number.isSafeInteger(run.first) ||
-      run.first <= run.start || run.first > run.start + minute ||
-      run.end !== run.start + count * minute || typeof run.manual !== 'boolean') {
+      run.first <= run.start || run.end - run.start > 16 * 60 * minute ||
+      (overnight ? !nightCounts.includes(run.minutes) || run.first !== run.end - run.minutes * minute + minute / 2
+                 : run.first > run.start + minute || run.end !== run.start + count * minute) || typeof run.manual !== 'boolean') {
     throw Error('Invalid test header')
   }
   const ticks = []
   const later = []
-  for (let i = 0; i < count; i++) {
+  function restore(reading, index) {
+    if (!reading || reading.stageRef == null) return
+    const ref = reading.stageRef
+    const source = Number.isInteger(ref) && ref >= 0 && ref < index && ticks[ref]?.before
+    if (!source || !Array.isArray(source.stages)) {
+      reading.stages = null
+      reading.errors = { ...reading.errors, history: 'Missing source' }
+    } else reading.stages = source.stages
+  }
+  for (let i = 0; i < slots(run); i++) {
     const tick = read('tick' + i)
     const follow = read('later' + i)
     const due = run.first + i * minute
     if ((tick && (tick.scheduled !== due || !tick.before)) ||
         (follow && (follow.scheduled !== due || !follow.reading))) throw Error('Wrong slot')
+    restore(tick?.before, i)
+    restore(tick?.after, i)
     ticks.push(tick)
     later.push(follow)
+    restore(follow?.reading, i + 1)
   }
-  const report = read('finish')
+  let report
+  try {
+    report = read('finish')
+  } catch {
+    // An interrupted last write must not block export of earlier completed slots.
+    report = null
+  }
+  if (!report) {
+    try {
+      report = read('checkpoint')
+    } catch {
+      report = null
+    }
+  }
   if (report && report.start !== run.start) throw Error('Wrong end report')
   return { format: 1, run, ticks, later, report }
 }
