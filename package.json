@@ -1,0 +1,19 @@
+{
+  "name": "zepp-sleep",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22",
+    "npm": ">=9"
+  },
+  "scripts": {
+    "build": "zeus build",
+    "preview": "zeus preview --local",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@zeppos/device-types": "4.0.0",
+    "@zeppos/zeus-cli": "1.10.3"
+  }
+}

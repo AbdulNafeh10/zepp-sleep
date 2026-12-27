@@ -1,0 +1,31 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 27731051,
+    "appName": "Sleep Probe",
+    "icon": "icon.png",
+    "appType": "app",
+    "version": { "code": 1, "name": "0.1.0" },
+    "vender": "zepp-sleep",
+    "description": "Check sleep data on the Balance 2 XT."
+  },
+  "permissions": ["data:user.hd.sleep", "data:user.hd.heart_rate"],
+  "runtime": {
+    "apiVersion": { "compatible": "3.0", "target": "3.0", "minVersion": "3.0" }
+  },
+  "targets": {
+    "xt": {
+      "module": {
+        "page": { "pages": ["page/index"] }
+      },
+      "platforms": [
+        { "deviceSource": 10486016 },
+        { "deviceSource": 10486017 },
+        { "deviceSource": 10486019 }
+      ],
+      "designWidth": 480
+    }
+  },
+  "i18n": { "en-US": { "appName": "Sleep Probe" } },
+  "defaultLanguage": "en-US"
+}
