@@ -51,3 +51,11 @@ Synthetic runs crossed midnight with the service waiting to collect 30 to 120 mi
 Amazfit Balance 2 XT, last reported firmware 6.5.13.5, Sleep Probe 0.4.1. The tester left the device alone for five minutes with Sleep Mode enabled. All five main callbacks were saved. The fifth follow-up was missing. The service wrote its destruction marker about 0.1 seconds after the last primary observation and nearly 30 seconds before the deadline. No queued writes or failed saves were recorded.
 
 The teardown callback ran before normal shutdown could save the report. Its API supplies no cause. The earlier awake check also lacked the end file, with less diagnostic coverage. Preserve the same setup tonight. Check for service survival through the idle interval, minute coverage and end evidence independently. The system mode reading indicates a setting, not the wearer's sleep stage.
+
+## 2026-12-27 - Separate XT planner
+
+Added a local-only plan editor, side widget and shortcut card with a separate app ID. The three screens share the same layout in Zepp OS and the offline demo. The default example is synthetic. No background service runs in the planner.
+
+Unit tests cover draft recovery, midnight, signed crown input, limits and canvas bounds. Desktop Chrome checks covered font loading, editing, cancel, reload, card launch and unit spacing. Inspected both desktop and phone layouts. Zeus compiled both apps. The planner package includes its page, both widgets and two font subsets.
+
+No Zepp simulator or XT planner run yet. Check crown timing, text rendering and widget availability on the XT after recording. The overnight service question is still open.

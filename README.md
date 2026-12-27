@@ -4,7 +4,11 @@ Sleep Probe checks which sleep stages the Amazfit Balance 2 XT can report during
 
 The XT saved four of five scheduled samples in the first screen-off test. The partial test reached Windows through the Zepp phone app. The watch keeps two short tests, a Sleep Mode check and one overnight window in separate slots.
 
-## Install
+## Zepp Sleep planner
+
+Run `npm.cmd run demo:wake` after installing dependencies. Open `private/Zepp-Sleep.html` to try the crown controls, side widget and shortcut card. The [design and watch guide](wake/README.md) covers the separate XT build. This preview stores a local plan and cannot sound an alarm.
+
+## Install Sleep Probe
 
 Use Node 22+ and npm 9+ on Windows. Run these commands in PowerShell from this folder.
 
@@ -15,7 +19,7 @@ npm.cmd run build
 npm.cmd run preview
 ```
 
-Preview pairs the app with this PC and starts Zeus locally. Sign in if prompted. Use the same trusted Wi-Fi on your phone and computer. If needed, set `PROBE_HOST` to your PC's Wi-Fi IPv4 address before preview.
+Preview pairs Sleep Probe with this PC and starts Zeus locally. Sign in if prompted. Use the same trusted Wi-Fi on your phone and computer. If needed, set `PROBE_HOST` to your PC's Wi-Fi IPv4 address before preview.
 
 In Zepp tap the logo seven times under Profile > Settings > About. Open Device > Balance 2 XT > General > Developer Mode. Under Mini Program tap + and Scan. Check for Sleep Probe. Close Zeus with Ctrl+C after installation.
 

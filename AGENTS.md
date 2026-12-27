@@ -2,7 +2,7 @@
 
 Read this file, docs/notes.md and recent commits before starting work.
 
-Phase 1 is Sleep Probe on the 480 x 480 Amazfit Balance 2 XT. Measure how live sleep data changes. Run the five-minute awake test on hardware before overnight work. No alarm, vibration, display wake, wake algorithm or later phases without evidence and a user decision.
+Phase 1 is Sleep Probe on the 480 x 480 Amazfit Balance 2 XT. Measure how live sleep data changes. Run the five-minute awake test on hardware before overnight work. The separate wake/ UI prototype is approved for silent planning, crown navigation and widgets. Use npm.cmd run build:wake and npm.cmd run demo:wake for it. No alarm, vibration, display wake, wake algorithm or later phases without evidence and a user decision.
 
 - Use Node 22+, npm 9+ and the locked Zeus CLI. Run npm ci, npm test and npm run build. Use npm run preview for local watch installation. In PowerShell use npm.cmd.
 - Keep watch JavaScript small. Check @zeppos/device-types and the current reference. Preserve raw times, missing values, errors and previous snapshots. Compare the same physical minute across delays.

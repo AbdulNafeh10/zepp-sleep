@@ -8,6 +8,9 @@
     "npm": ">=9"
   },
   "scripts": {
+    "build:wake": "node tools/wake.mjs build",
+    "preview:wake": "node tools/wake.mjs preview",
+    "demo:wake": "node tools/wake.mjs demo",
     "prebuild": "node tools/pair.mjs public",
     "prepreview": "node tools/pair.mjs preview",
     "receive": "node tools/receive.mjs",

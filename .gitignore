@@ -30,6 +30,7 @@ analysis/
 *.jpeg
 *.png
 !assets/**/icon.png
+!wake/assets/xt/*.png
 *.webp
 *.mp4
 __pycache__/

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Zepp Sleep - Interactive preview</title>
+<style>/* style */</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M3 25h34M9 31h22M13 36h14M9 22a11 11 0 0 1 22 0M20 6V2M8 10 5 7M32 10l3-3"/></svg>Zepp Sleep</div>
+  <nav aria-label="Watch surfaces">
+    <button data-surface="watch" aria-pressed="true">App</button>
+    <button data-surface="side" aria-pressed="false">Side widget</button>
+    <button data-surface="card" aria-pressed="false">Shortcut</button>
+  </nav>
+  <button class="reset" id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8 8 0 1 1 2 8"/></svg>Reset</button>
+</header>
+<main>
+  <div class="wearable">
+    <div class="band"></div>
+    <div class="lugs"></div>
+    <div class="knob" id="knob" role="button" tabindex="0" aria-label="Turn the crown by dragging up and down"><i></i></div>
+    <button class="key" id="back" aria-label="Back"></button>
+    <div class="case"><div class="bezel"><div class="glass"><div class="dial" id="dial"></div></div></div></div>
+  </div>
+</main>
+<footer>
+  <div class="control" id="control">
+    <button data-step="-1" aria-label="Turn crown up"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button>
+    <span id="hint">Scroll to turn the crown</span>
+    <button data-step="1" aria-label="Turn crown down"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+  </div>
+  <p id="note" aria-live="polite">Tap the time to edit</p>
+</footer>
+<script>/* demo */</script>
+</body>
+</html>
