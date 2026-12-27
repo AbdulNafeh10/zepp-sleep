@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { session, minute, latest, epoch, summarize } from '../probe/session.js'
+import { session, minute, latest, epoch, summarize, observe } from '../probe/session.js'
 import { header, save, load, recover, occupied, clear } from '../probe/files.js'
 import { record } from '../probe/record.js'
 
@@ -74,6 +74,58 @@ test('five minute service crosses midnight and preserves three distinct historie
     saved: 5, off: 5, status: 5, history: 5, hr: 0,
     returned: 5, changed: 5, paired: 5, maxDelay: 0
   })
+})
+
+test('all start seconds reserve time for startup and the last delayed read', () => {
+  for (let sec = 0; sec < 60; sec++) {
+    const start = midnight - minute + sec * 1000
+    const run = session(start, true)
+    assert.equal(run.first - start, 30000)
+    assert.equal(run.end - (run.first + minute * 4 + 5000), 25000)
+    const s = observe({ now: () => run.first }, run.first, false)
+    assert.equal(s.target, Math.floor(run.first / minute) * minute - minute)
+  }
+})
+
+test('a blocked last write and a missed callback have distinct end reports', () => {
+  const w = watch()
+  const write = w.fs.writeFileSync
+  w.fs.writeFileSync = options => {
+    if (options.path === 'tick4') throw Error('write denied')
+    write(options)
+  }
+  w.boot()
+  w.until(w.run.end)
+  const { ticks, report } = w.result()
+  assert.equal(summarize(ticks).saved, 4)
+  assert.deepEqual(report.called, [1, 2, 3, 4, 5])
+  assert.ok(report.failures > 0)
+  assert.deepEqual(report.waiting, ['tick4'])
+  const stalled = watch()
+  stalled.boot()
+  stalled.stall(stalled.run.first + minute)
+  stalled.until(stalled.run.end)
+  assert.deepEqual(stalled.result().report.called, [2, 3, 4, 5])
+  assert.equal(stalled.result().report.failures, 0)
+})
+
+test('a second test can be recorded and cleared without changing the original', () => {
+  const w = watch()
+  delete w.run.prefix
+  w.run.first = Math.floor(w.run.start / minute) * minute + minute
+  save(w.fs, header, w.run)
+  w.boot()
+  w.until(w.run.end)
+  const old = new Map(w.files)
+  const first = { ...w.run }
+  Object.assign(w.run, session(w.run.end, false), { prefix: 'b-' })
+  save(w.fs, 'b-' + header, w.run)
+  w.boot()
+  w.until(w.run.end)
+  assert.equal(summarize(w.result().ticks).saved, 5)
+  assert.equal(summarize(recover(w.fs, first).ticks).saved, 5)
+  assert.equal(clear(w.fs, 'b-'), true)
+  assert.deepEqual(w.files, old)
 })
 
 test('passive sessions never request a refresh or fabricate a later read', () => {

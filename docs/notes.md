@@ -19,3 +19,11 @@ Screen-on writes wait in memory. Each file gets a read-back check. A torn file l
 Synthetic tests covered missing permissions and sensors, revised stages, timer delays, interrupted writes, a restarted service and midnight. Zeus compiled the page and service and generated a local preview QR code. No simulator or hardware test yet. Next, check whether leaving the page yields five saved samples with the screen off. If data is missing, check screen state, callback delivery and persistence independently.
 
 [Zepp file transfer](https://docs.zepp.com/docs/reference/side-service-api/transfer-file/) would require a phone-side receiver. Check a local export after the service test. Keep raw records private.
+
+## 2026-12-26 - First screen-off test
+
+Amazfit Balance 2 XT, firmware 6.5.13.5, Sleep Probe 0.1.0. The tester started with refresh, left the watch alone and saw Test ended. Four of five scheduled samples persisted, all with screen status off. The sensor methods returned sleep status, a heart rate value and nonempty stage history in all four. Four update requests returned. Four delayed reads were present. No immediate history differences in four comparable pairs.
+
+The displayed maximum delay of 0.0 s covers saved samples only. Test ended checks elapsed time and service absence. It cannot confirm that the last timer ran. The old screen does not show which slot is missing or compare delayed stage values. No conclusion about live stage latency yet.
+
+Version 0.2.0 schedules at 30, 90, 150, 210 and 270 seconds. The previous schedule could leave less than five seconds at the end. Test that possibility with the same refresh mode. Compare minute slots with the callback list and failed writes. A missing end report leaves shutdown uncertain. Check installation retention before relying on updates to preserve sessions.

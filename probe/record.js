@@ -4,6 +4,8 @@ import { save, load } from './files.js'
 
 export function record(run, sensors, fs, timer, finish) {
   const { now, screen } = sensors
+  const prefix = run.prefix || ''
+  const report = { start: run.start, started: now(), called: [], failures: 0, waiting: [] }
   const pending = []
   let done = false
   let next = 0
@@ -12,7 +14,8 @@ export function record(run, sensors, fs, timer, finish) {
     if (read(() => screen.getStatus()) === 1) return
     for (let i = pending.length - 1; i >= 0; i--) {
       const { path, data } = pending[i]
-      if (read(() => save(fs, path, data))) pending.splice(i, 1)
+      if (read(() => save(fs, prefix + path, data))) pending.splice(i, 1)
+      else report.failures++
     }
   }
 
@@ -25,6 +28,9 @@ export function record(run, sensors, fs, timer, finish) {
     if (done) return
     done = true
     flush()
+    report.ended = now()
+    report.waiting = pending.map(item => item.path)
+    if (read(() => screen.getStatus()) !== 1) read(() => save(fs, prefix + 'finish', report))
     finish()
   }
 
@@ -43,8 +49,9 @@ export function record(run, sensors, fs, timer, finish) {
     // A late callback can observe the current minute only. Leave gaps on disk.
     const slot = Math.floor((at - run.first) / minute)
     const scheduled = run.first + slot * minute
+    report.called.push(slot + 1)
     next = slot + 1
-    const previous = read(() => load(fs, 'tick' + slot))
+    const previous = read(() => load(fs, prefix + 'tick' + slot))
     if (!previous || previous.scheduled !== scheduled) {
       const sample = observe(sensors, scheduled, run.manual)
       store('tick' + slot, sample)

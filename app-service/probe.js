@@ -7,10 +7,11 @@ import { header, load } from '../probe/files.js'
 import { record } from '../probe/record.js'
 
 AppService({
-  onInit() {
+  onInit(param) {
     try {
-      const run = load(fs, header)
-      if (!run) return exit()
+      const prefix = param === 'second' ? 'b-' : ''
+      const run = load(fs, prefix + header)
+      if (!run || (run.prefix || '') !== prefix) return exit()
       const time = new Time()
       record(run, {
         now: () => time.getTime(),

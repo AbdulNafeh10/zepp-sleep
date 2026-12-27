@@ -5,7 +5,7 @@
     "appName": "Sleep Probe",
     "icon": "icon.png",
     "appType": "app",
-    "version": { "code": 1, "name": "0.1.0" },
+    "version": { "code": 2, "name": "0.2.0" },
     "vender": "zepp-sleep",
     "description": "Check sleep data on the Balance 2 XT."
   },

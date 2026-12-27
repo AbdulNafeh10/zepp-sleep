@@ -5,7 +5,8 @@ export const count = 5
 export const service = 'app-service/probe'
 
 export function session(start, manual) {
-  return { start, manual, first: (Math.floor(start / minute) + 1) * minute, end: start + count * minute }
+  // Split the spare minute between service startup and the last screen-off flush.
+  return { start, manual, first: start + minute / 2, end: start + count * minute }
 }
 
 // A wall-clock minute alone cannot tell today's history from yesterday's.
@@ -50,7 +51,7 @@ export function observe(sensors, scheduled, manual) {
   if (bpm !== null && !(bpm > 0)) errors.hr = 'invalid'
   return {
     scheduled, at, delayMs: at - scheduled, wall,
-    target: scheduled - minute,
+    target: (Math.floor(scheduled / minute) - 1) * minute,
     before, requestAt, request, after,
     latest: latest(after || before),
     constants: read(() => sleep.getStageConstantObj(), errors, 'constants'),
