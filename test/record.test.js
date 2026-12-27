@@ -299,3 +299,27 @@ test('rejects partial windows and unsupported durations', () => {
   assert.equal(night(start, 440, 420, 90, false), null)
   assert.equal(night(start, 1438, 420, 1440, true), null)
 })
+
+test('the system Sleep Mode flag is distinct from classified sleep and screen state', () => {
+  const w = watch()
+  let enabled = false
+  w.sensors.systemMode = () => ({ sleep: enabled, DND: true, powerSaving: false, systemLock: true })
+  w.boot()
+  w.until(w.run.first)
+  enabled = true
+  w.until(w.run.end)
+  const { ticks, report } = w.result()
+  assert.equal(ticks[0].modes.sleep, false)
+  assert.equal(ticks[1].before.status, 0)
+  assert.deepEqual(ticks[1].modes, { sleep: true, dnd: true, powerSaving: false })
+  assert.equal(report.modes.sleep, true)
+})
+
+test('an unsupported settings read leaves mode unknown while samples persist', () => {
+  const w = watch()
+  w.sensors.systemMode = () => { throw Error('unsupported') }
+  w.boot()
+  w.until(w.run.end)
+  assert.equal(w.result().ticks.filter(Boolean).length, 5)
+  assert.deepEqual(w.result().report.modes, { sleep: null, dnd: null, powerSaving: null })
+})

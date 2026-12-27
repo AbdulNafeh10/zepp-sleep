@@ -90,8 +90,7 @@ Page(BasePage({
     }
 
     function setup() {
-      const end = hour * 60 + part
-      show(['End time', clock(end), '24-hour watch time', 'Use your usual alarm'], [
+      show(['End time', clock(hour * 60 + part), '24-hour watch time', 'Use your usual alarm'], [
         ['Hour  +1', () => { hour = (hour + 1) % 24; setup() }],
         ['Minute  +5', () => { part = (part + 5) % 60; setup() }],
         ['Next', windowSize]
@@ -187,10 +186,12 @@ Page(BasePage({
       const ended = report && (report.reason === 'deadline' || (!report.reason && report.ended >= run.end))
       const state = active ? now() < run.first ? 'Armed' : 'Recording' :
         ended ? report.waiting.length || report.skippedWrites ? 'Some writes missing' : 'End report saved' : now() < run.end ? 'Stopped early' : 'End unverified'
+      const modes = ticks.filter(t => t && t.modes && typeof t.modes.sleep === 'boolean')
+      const sleepMode = modes.filter(t => t.modes.sleep).length
       const summary = [
         state,
         s.saved + '/' + (run.minutes || count) + ' saved    ' + s.off + ' off',
-        'Sleep status ' + s.status + '    HR ' + s.hr,
+        modes.length ? 'Sleep Mode on  ' + sleepMode + '/' + modes.length : 'Sleep status ' + s.status + '    HR ' + s.hr,
         run.minutes ? mode + ' to ' + clock(run.deadline) : mode + '   /   History ' + s.history
       ]
       if (active) return show(summary, [['Check status', home], ['Stop test', cancel]])

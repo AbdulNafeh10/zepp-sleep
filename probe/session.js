@@ -40,10 +40,21 @@ export function latest(sample) {
   return last
 }
 
+export function systemFlags(get) {
+  const flags = read(get)
+  const known = value => typeof value === 'boolean' ? value : null
+  return {
+    sleep: known(flags && flags.sleep),
+    dnd: known(flags && flags.DND),
+    powerSaving: known(flags && flags.powerSaving)
+  }
+}
+
 export function observe(sensors, scheduled, manual) {
   const { now, sleep, time, screen, hr, battery } = sensors
   const errors = {}
   const at = now()
+  const modes = systemFlags(sensors.systemMode)
   const before = snapshot(sleep, at)
   const wall = read(() => [
     time.getFullYear(), time.getMonth(), time.getDate(), time.getHours(), time.getMinutes(), time.getSeconds()
@@ -61,7 +72,7 @@ export function observe(sensors, scheduled, manual) {
   const bpm = read(() => hr.getLast(), errors, 'hr')
   if (bpm !== null && !(bpm > 0)) errors.hr = 'invalid'
   return {
-    scheduled, at, delayMs: at - scheduled, wall,
+    scheduled, at, delayMs: at - scheduled, wall, modes,
     target: (Math.floor(scheduled / minute) - 1) * minute,
     before, requestAt, request, after,
     latest: latest(after || before),

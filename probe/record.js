@@ -1,5 +1,5 @@
 import { read, snapshot } from './sensors.js'
-import { minute, slots, observe } from './session.js'
+import { minute, slots, observe, systemFlags } from './session.js'
 import { save, load } from './files.js'
 
 export function record(run, sensors, fs, timer, finish) {
@@ -46,6 +46,7 @@ export function record(run, sensors, fs, timer, finish) {
     closing = true
     flush()
     report.ended = now()
+    report.modes = systemFlags(sensors.systemMode)
     report.waiting = pending.map(item => item.path)
     report.reason = report.ended < run.end ? 'clock-change' : 'deadline'
     report.retries = retries

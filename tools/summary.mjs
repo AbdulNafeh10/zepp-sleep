@@ -18,6 +18,10 @@ if (!files.length) {
 } else {
   const { run, ticks, later, report } = JSON.parse(await readFile(files[0].path, 'utf8'))
   const counts = summarize(ticks)
+  for (const mode of ['sleep', 'dnd', 'powerSaving']) {
+    const flags = ticks.map(s => s?.modes?.[mode]).filter(v => typeof v === 'boolean')
+    if (flags.length) console.log(mode + ' enabled:', flags.filter(Boolean).length, '/', flags.length)
+  }
   const slots = list => list.map((value, index) => value ? index + 1 : '-').join(' ')
   const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b)
   let delayedPairs = 0

@@ -1,3 +1,4 @@
+import { getSystemMode } from '@zos/settings'
 import { Time, Sleep, Battery, Screen, HeartRate } from '@zos/sensor'
 import { createSysTimer } from '@zos/timer'
 import { exit } from '@zos/app-service'
@@ -21,6 +22,7 @@ AppService({
       shutdown = record(run, {
         now: () => time.getTime(),
         time,
+        systemMode: getSystemMode,
         screen: read(() => new Screen()),
         sleep: read(() => new Sleep()),
         hr: read(() => new HeartRate()),

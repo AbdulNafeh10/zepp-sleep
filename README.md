@@ -30,7 +30,7 @@ Keep the preview package and QR private. The phone component contains a local pa
 
 ## Sleep Mode and overnight recording
 
-1. In **Saved tests > Night tests**, choose **5 min check**. Enable the watch's Sleep Mode manually and choose **Start with refresh**. If the mode blocks launch, switch it on immediately after starting. Leave the screen off for six minutes. Check for five saved slots and **End report saved**. Send the result even if incomplete.
+1. In **Saved tests > Night tests**, choose **5 min check**. Enable the watch's Sleep Mode manually and choose **Start with refresh**. If the mode blocks launch, switch it on immediately after starting. Leave the screen off for six minutes. Check for five saved slots and **End report saved**. Send the result even if incomplete. On 0.4.1, Sleep Mode on counts minutes with the system setting enabled among those with a known setting.
 2. At bedtime, open **Night tests > Set overnight**. Set the end in 24-hour local watch time with the hour and five-minute buttons. Tap **Next**. Select 30, 60, 90 (default) or 120 minutes. Check the displayed window. Allow the whole window before the chosen end, up to 16 hours ahead.
 3. Choose **Choose mode > Arm with refresh** for the first experiment. **Arm passive** omits requests and follow-ups. Verify **Armed**, return to the watch face, and let the display sleep. Keep the normal watch alarm enabled. The app sends no wake-up request. The PC and phone are only needed for transfer.
 4. In the morning, wait a minute past the deadline and reopen the test. A saved deadline report and complete sample coverage are separate checks. **Details > Minute slots > End diagnostics** shows the last evidence on disk. Keep partial tests until a PC receipt arrives.
